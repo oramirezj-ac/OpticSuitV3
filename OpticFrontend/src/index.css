@@ -8,6 +8,8 @@
   
   --color-secundario: #64748b; /* Slate-500 */
   --color-secundario-hover: #475569; /* Slate-600 */
+  --color-acento: #28a745;
+  --color-texto-base: #212529;
 
   /* Neutral Scale (Slate) */
   --slate-50: #f8fafc;
@@ -161,14 +163,14 @@ a:hover {
 
 .btn-secondary {
   background: white;
-  border: 1px solid var(--slate-300);
-  color: var(--slate-600);
+  border: 1px solid var(--color-secundario);
+  color: var(--color-secundario);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--slate-50);
-  color: var(--slate-800);
-  border-color: var(--slate-400);
+  background: color-mix(in srgb, var(--color-secundario), transparent 92%);
+  color: color-mix(in srgb, var(--color-secundario), black 20%);
+  border-color: color-mix(in srgb, var(--color-secundario), black 15%);
 }
 
 .btn-danger {
@@ -180,11 +182,11 @@ a:hover {
 }
 
 .btn-success {
-  background: var(--success);
+  background: var(--color-acento);
   color: white;
 }
 .btn-success:hover {
-  background: #059669; /* Emerald-600 */
+  filter: brightness(0.9);
 }
 
 .btn-ghost {
@@ -200,6 +202,80 @@ a:hover {
   opacity: 0.6;
   cursor: not-allowed;
   filter: grayscale(0.5);
+}
+
+/* Table Action Buttons - Uniform size & look */
+.btn-table-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: var(--radius-sm);
+  font-size: 1.15rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  padding: 0;
+  border: 1px solid var(--border-color);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-table-action:active {
+  transform: scale(0.95);
+}
+
+.btn-table-action.btn-secondary-action {
+  background: white;
+  border-color: var(--color-secundario);
+  color: var(--color-secundario);
+}
+.btn-table-action.btn-secondary-action:hover {
+  background: color-mix(in srgb, var(--color-secundario), transparent 92%);
+  border-color: color-mix(in srgb, var(--color-secundario), black 15%);
+}
+
+.btn-table-action.btn-primary-action {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: white;
+}
+.btn-table-action.btn-primary-action:hover {
+  filter: brightness(0.9);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+}
+
+.btn-table-action.btn-success-action {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+.btn-table-action.btn-success-action:hover {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+.btn-table-action.btn-edit-action {
+  background: white;
+  border-color: var(--slate-300);
+  color: var(--slate-700);
+}
+.btn-table-action.btn-edit-action:hover {
+  background: var(--slate-50);
+  border-color: var(--slate-400);
+}
+
+.btn-table-action.btn-danger-action {
+  background: var(--danger-bg);
+  border-color: #fecaca;
+  color: var(--danger-text);
+}
+.btn-table-action.btn-danger-action:hover {
+  background: #fca5a5;
+  border-color: #f87171;
+  color: #7f1d1d;
 }
 
 /* Forms */
@@ -367,9 +443,9 @@ a:hover {
 }
 
 .alert-success {
-  background: var(--success-bg);
-  color: var(--success-text);
-  border-left-color: var(--success);
+  background: color-mix(in srgb, var(--color-acento), transparent 93%);
+  color: color-mix(in srgb, var(--color-acento), black 25%);
+  border-left-color: var(--color-acento);
 }
 
 .alert-danger {
@@ -401,9 +477,9 @@ a:hover {
 .badge-light:hover { background: var(--slate-200); }
 
 .badge-success {
-  background: var(--success-bg);
-  color: var(--success-text);
-  border: 1px solid color-mix(in srgb, var(--success), transparent 70%);
+  background: color-mix(in srgb, var(--color-acento), transparent 90%);
+  color: var(--color-acento);
+  border: 1px solid color-mix(in srgb, var(--color-acento), transparent 70%);
 }
 
 .badge-warning {
@@ -494,3 +570,10 @@ input[type=number] {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--slate-400); 
 }
+
+/* 
+ * NOTE: Los estilos CSS para la pantalla de carga inicial (`.initial-loader-*`)
+ * se encuentran directamente en una etiqueta `<style>` dentro de `index.html`
+ * para garantizar una renderización instantánea y sin bloqueos antes de que
+ * se descarguen e interpreten los archivos JS/CSS principales de la aplicación.
+ */

@@ -1,13 +1,192 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>opticfrontend</title>
+    <title>OpticSuit - Sistema de Gestión Óptica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #f8fafc;
+      }
+      .initial-loader-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100vh;
+        background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+        font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #1e293b;
+        box-sizing: border-box;
+      }
+      .initial-loader-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 2.5rem;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 24px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        max-width: 360px;
+        width: 90%;
+        animation: loaderFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .initial-loader-logo {
+        position: relative;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo-svg {
+        width: 84px;
+        height: 84px;
+        fill: none;
+        stroke: #2563eb;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .logo-lens-left, .logo-lens-right {
+        stroke-dasharray: 200;
+        stroke-dashoffset: 0;
+        animation: drawLens 2.5s ease-out infinite alternate;
+      }
+      .logo-lens-left {
+        transform-origin: 26px 40px;
+      }
+      .logo-lens-right {
+        transform-origin: 54px 40px;
+      }
+      .logo-pulse-circle {
+        fill: #2563eb;
+        opacity: 0.12;
+        transform-origin: center;
+        animation: pulseCircle 2s ease-in-out infinite;
+      }
+      .logo-pulse-circle:nth-child(2) {
+        animation-delay: 0.3s;
+      }
+      .logo-bridge {
+        stroke: #64748b;
+        stroke-dasharray: 20;
+        animation: drawBridge 2.5s ease-out infinite alternate;
+      }
+      .loader-ring {
+        width: 44px;
+        height: 44px;
+        border: 3px solid #e2e8f0;
+        border-radius: 50%;
+        border-top-color: #2563eb;
+        animation: spin 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+        margin-bottom: 1.5rem;
+      }
+      .loader-title {
+        font-size: 1.9rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        color: #0f172a;
+        letter-spacing: -0.025em;
+        background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .loader-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #64748b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .loader-dots {
+        display: inline-flex;
+        align-items: center;
+      }
+      .loader-dot {
+        width: 4px;
+        height: 4px;
+        background-color: #2563eb;
+        border-radius: 50%;
+        margin: 0 2px;
+        opacity: 0.3;
+        animation: pulseDot 1.4s infinite both;
+      }
+      .loader-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .loader-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      
+      @keyframes loaderFadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 0.3; transform: scale(0.8); }
+        50% { opacity: 1; transform: scale(1.2); }
+      }
+      @keyframes drawLens {
+        0% { stroke-dashoffset: 200; transform: scale(0.95); }
+        100% { stroke-dashoffset: 0; transform: scale(1.05); }
+      }
+      @keyframes drawBridge {
+        0% { stroke-dashoffset: 20; }
+        100% { stroke-dashoffset: 0; }
+      }
+      @keyframes pulseCircle {
+        0%, 100% { transform: scale(0.9) translate(0px, 0px); opacity: 0.08; }
+        50% { transform: scale(1.1) translate(0px, 0px); opacity: 0.22; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="initial-loader-container">
+        <div class="initial-loader-card">
+          <div class="initial-loader-logo">
+            <svg class="logo-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <circle class="logo-pulse-circle" cx="26" cy="40" r="11" />
+              <circle class="logo-pulse-circle" cx="54" cy="40" r="11" />
+              <circle class="logo-lens-left" cx="26" cy="40" r="11" />
+              <circle class="logo-lens-right" cx="54" cy="40" r="11" />
+              <path class="logo-bridge" d="M 37 39 Q 40 35 43 39" />
+              <path d="M 15 39 H 11" stroke="#64748b" />
+              <path d="M 65 39 H 69" stroke="#64748b" />
+            </svg>
+          </div>
+          <div class="loader-ring"></div>
+          <h2 class="loader-title">OpticSuit</h2>
+          <p class="loader-text">
+            Iniciando sistema
+            <span class="loader-dots">
+              <span class="loader-dot"></span>
+              <span class="loader-dot"></span>
+              <span class="loader-dot"></span>
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -16,8 +16,10 @@ export const ConfigProvider = ({ children }) => {
     const applyConfig = (data) => {
         setConfig(data);
         const root = document.documentElement;
-        root.style.setProperty('--color-primario', data.colorPrimario);
-        root.style.setProperty('--color-secundario', data.colorSecundario);
+        root.style.setProperty('--color-primario', data.colorPrimario || '#007bff');
+        root.style.setProperty('--color-secundario', data.colorSecundario || '#6c757d');
+        root.style.setProperty('--color-acento', data.colorAcento || '#28a745');
+        root.style.setProperty('--color-texto-base', data.colorTextoBase || '#212529');
     };
 
     const fetchConfig = () => {

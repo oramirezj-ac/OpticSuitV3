@@ -78,10 +78,14 @@
 }
 
 .sidebar-nav li a.active {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.15);
   color: white;
   font-weight: 600;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.sidebar-nav li a.active .icon {
+  color: white;
 }
 
 .sidebar-nav .icon {
@@ -124,33 +128,35 @@
 }
 
 .btn-logout {
-  background-color: white;
-  color: #ef4444;
-  border: 1px solid #fee2e2;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  background-color: transparent;
+  color: var(--slate-600);
+  border: 1px solid var(--slate-200);
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 0.85rem;
   font-weight: 600;
-  transition: all 0.2s;
+  transition: all var(--transition-fast);
 }
 
 .btn-logout:hover {
-  background-color: #fef2f2;
-  border-color: #fecaca;
-  color: #dc2626;
+  background-color: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.04);
 }
 
 /* Logout link special style in sidebar if needed */
 .sidebar-logout {
-  padding: 20px;
-  border-top: 1px solid rgba(255,255,255,0.1);
+  padding: 16px 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
 }
 
 .sidebar-logout a {
   display: flex;
   align-items: center;
   padding: 12px 16px;
-  color: #fca5a5;
+  color: rgba(255, 255, 255, 0.65);
   text-decoration: none;
   border-radius: 8px;
   font-weight: 500;
@@ -158,8 +164,11 @@
 }
 
 .sidebar-logout a:hover {
-  background-color: rgba(239, 68, 68, 0.1);
-  color: #f87171;
+  background-color: #ffffff;
+  color: #dc2626;
+  font-weight: 600;
+  transform: translateX(4px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
 }
 
 /* Footer Styles */

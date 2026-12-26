@@ -178,7 +178,35 @@ function App() {
     }
   };
 
-  if (checkingAuth) return null; // Or a loading spinner
+  if (checkingAuth) {
+    return (
+      <div className="initial-loader-container">
+        <div className="initial-loader-card">
+          <div className="initial-loader-logo">
+            <svg className="logo-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <circle className="logo-pulse-circle" cx="26" cy="40" r="11" />
+              <circle className="logo-pulse-circle" cx="54" cy="40" r="11" />
+              <circle className="logo-lens-left" cx="26" cy="40" r="11" />
+              <circle className="logo-lens-right" cx="54" cy="40" r="11" />
+              <path className="logo-bridge" d="M 37 39 Q 40 35 43 39" />
+              <path d="M 15 39 H 11" stroke="#64748b" />
+              <path d="M 65 39 H 69" stroke="#64748b" />
+            </svg>
+          </div>
+          <div className="loader-ring"></div>
+          <h2 className="loader-title">OpticSuit</h2>
+          <p className="loader-text">
+            Verificando sesión
+            <span className="loader-dots">
+              <span className="loader-dot"></span>
+              <span className="loader-dot"></span>
+              <span className="loader-dot"></span>
+            </span>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!isLoggedIn) {
     return <Login onLoginSuccess={handleLoginSuccess} />;

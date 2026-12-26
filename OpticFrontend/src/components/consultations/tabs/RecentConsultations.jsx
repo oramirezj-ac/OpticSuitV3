@@ -76,54 +76,50 @@ const RecentConsultations = ({ onNavigate, tipoConsulta, title }) => {
                                             </td>
                                         )}
                                         <td>
-                                            <div style={{ display: 'flex', gap: '5px' }}>
+                                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                                                 <button
-                                                    className="btn-secondary text-xs"
+                                                    className="btn-table-action btn-secondary-action"
                                                     title="Ver Expediente"
                                                     onClick={() => onNavigate('patient-details', { patientId: c.pacienteId })}
                                                 >
                                                     📂
                                                 </button>
+                                                {!isPagado && c.tipoConsulta === 'consulta_lentes' && (
+                                                    <button
+                                                        className="btn-table-action btn-success-action"
+                                                        title="Gestionar Graduaciones"
+                                                        onClick={() => onNavigate('consultation-graduations', { 
+                                                            patientId: c.pacienteId, 
+                                                            patientName: c.paciente ? `${c.paciente.nombre} ${c.paciente.apellidoPaterno || ''}` : 'Paciente',
+                                                            consultationId: c.id 
+                                                        })}
+                                                    >
+                                                        👓
+                                                    </button>
+                                                )}
                                                 {!isPagado && (
-                                                    <div style={{ display: 'flex', gap: '5px' }}>
-                                                        {c.tipoConsulta === 'consulta_lentes' && (
-                                                            <button
-                                                                className="btn-icon text-xs"
-                                                                title="Gestionar Graduaciones"
-                                                                style={{ backgroundColor: '#f0f9ff', color: '#0369a1', border: '1px solid #bae6fd' }}
-                                                                onClick={() => onNavigate('consultation-graduations', { 
-                                                                    patientId: c.pacienteId, 
-                                                                    patientName: c.paciente ? `${c.paciente.nombre} ${c.paciente.apellidoPaterno || ''}` : 'Paciente',
-                                                                    consultationId: c.id 
-                                                                })}
-                                                            >
-                                                                👓
-                                                            </button>
-                                                        )}
-                                                        <button
-                                                            className="btn-primary text-xs"
-                                                            title="Cobrar Consulta / Generar Venta"
-                                                            onClick={() => onNavigate('sales-create', { 
-                                                                patientId: c.pacienteId, 
-                                                                consultationId: c.id,
-                                                                totalAmount: c.costoServicio,
-                                                                type: c.tipoConsulta
-                                                            })}
-                                                        >
-                                                            💰
-                                                        </button>
-                                                    </div>
+                                                    <button
+                                                        className="btn-table-action btn-primary-action"
+                                                        title="Cobrar Consulta / Generar Venta"
+                                                        onClick={() => onNavigate('sales-create', { 
+                                                            patientId: c.pacienteId, 
+                                                            consultationId: c.id,
+                                                            totalAmount: c.costoServicio,
+                                                            type: c.tipoConsulta
+                                                        })}
+                                                    >
+                                                        💰
+                                                    </button>
                                                 )}
                                                 <button
-                                                    className="btn-icon"
+                                                    className="btn-table-action btn-edit-action"
                                                     title="Editar Consulta"
                                                     onClick={() => onNavigate('consultation-edit', { id: c.id })}
                                                 >
                                                     ✏️
                                                 </button>
                                                 <button
-                                                    className="btn-icon"
-                                                    style={{ color: '#ef4444' }}
+                                                    className="btn-table-action btn-danger-action"
                                                     title="Eliminar Consulta"
                                                     onClick={() => onNavigate('consultation-delete', { consultationId: c.id, patientId: c.pacienteId })}
                                                 >

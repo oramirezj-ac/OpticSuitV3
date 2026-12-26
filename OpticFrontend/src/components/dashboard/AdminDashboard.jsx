@@ -76,7 +76,7 @@ const MonthlyChart = ({ chartData, activeTab }) => (
                     {chartData.map((entry, index) => (
                         <Cell 
                             key={`cell-${index}`} 
-                            fill={activeTab === 'lentes' ? '#6366f1' : '#10b981'} 
+                            fill={activeTab === 'lentes' ? 'var(--color-primario)' : 'var(--color-acento)'} 
                             fillOpacity={0.7 + (index / chartData.length) * 0.3}
                         />
                     ))}

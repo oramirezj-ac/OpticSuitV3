@@ -15,7 +15,11 @@ const Layout = ({ children, onLogout, activePage, onNavigate }) => {
             {/* Sidebar - Menú Lateral */}
             <aside className="sidebar">
                 <div className="sidebar-logo">
-                    <h2>{config.nombreOptica}</h2>
+                    {config.logoUrl ? (
+                        <img src={config.logoUrl} alt={config.nombreOptica} style={{ maxHeight: '45px', maxWidth: '100%', objectFit: 'contain' }} />
+                    ) : (
+                        <h2>{config.nombreOptica}</h2>
+                    )}
                 </div>
 
                 <nav className="sidebar-nav">
