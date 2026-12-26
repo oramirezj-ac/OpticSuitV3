@@ -267,7 +267,7 @@ const PatientsIndex = ({ onNavigate }) => {
                                             return (
                                                 <tr key={`${item.patientId}-${item.folioFisico}-${index}`}>
                                                     <td style={{ color: '#64748b', fontWeight: '600' }}>
-                                                        A-{refNumber}
+                                                        {auditLetter || 'A'}-{refNumber}
                                                     </td>
                                                     <td style={{ fontWeight: '600', color: '#1e293b' }}>
                                                         {formatFolioDisplay(item.folioFisico)}

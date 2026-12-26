@@ -95,7 +95,7 @@ namespace OpticBackend.Services
                         .Select(monthGroup => new MonthSummaryDto
                         {
                             Mes = monthGroup.Key,
-                            NombreMes = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(monthGroup.Key),
+                            NombreMes = new CultureInfo("es-ES").DateTimeFormat.GetMonthName(monthGroup.Key),
                             TotalMensual = monthGroup.Sum(p => p.Monto)
                         }).ToList()
                 }).ToList();
@@ -225,7 +225,7 @@ namespace OpticBackend.Services
                         .Select(monthGroup => new MonthSummaryDto
                         {
                             Mes = monthGroup.Key,
-                            NombreMes = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(monthGroup.Key),
+                            NombreMes = new CultureInfo("es-ES").DateTimeFormat.GetMonthName(monthGroup.Key),
                             TotalMensual = monthGroup.Sum(p => p.monto)
                         }).ToList()
                 }).ToList();

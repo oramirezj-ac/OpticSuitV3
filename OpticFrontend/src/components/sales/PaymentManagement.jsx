@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiClient } from '../../services/apiClient';
 import { formatCurrency, formatFolioDisplay } from '../../utils/formatUtils';
 import { formatDateLong } from '../../utils/dateUtils';
+import { getUsers } from '../../services/userApi';
 import EditSaleModal from '../patients/details/EditSaleModal';
 import PaymentModal from '../patients/details/PaymentModal';
 import './SalesIndex.css';
@@ -17,10 +18,17 @@ const PaymentManagement = ({ onNavigate, params }) => {
 
     // State for PaymentModal (null = closed, {} = adding new, {...} = editing existing)
     const [selectedPayment, setSelectedPayment] = useState(null);
+    const [vendors, setVendors] = useState([]);
 
     useEffect(() => {
         if (saleId) fetchSaleDetails();
     }, [saleId]);
+
+    useEffect(() => {
+        if (sale?.comisiones?.length > 0) {
+            getUsers().then(v => setVendors(v || [])).catch(err => console.error(err));
+        }
+    }, [sale?.comisiones]);
 
     const fetchSaleDetails = async () => {
         setLoading(true);
@@ -123,6 +131,21 @@ const PaymentManagement = ({ onNavigate, params }) => {
                         </div>
                     </div>
                 </div>
+
+                {sale.comisiones?.length > 0 && vendors.length > 0 && (
+                    <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-3 mb-5 animate-fade-in" style={{ marginTop: '20px' }}>
+                        <h4 style={{ fontSize: '0.85em', color: '#4338ca', margin: '0 0 8px 0', textTransform: 'uppercase', fontWeight: 700 }}>Comisiones de Vendedores</h4>
+                        {sale.comisiones.map((c, i) => {
+                            const vendor = vendors.find(v => v.id === c.usuarioId);
+                            return (
+                                <div key={i} style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', padding: '4px 0', borderBottom: i < sale.comisiones.length - 1 ? '1px dashed #c7d2fe' : 'none' }}>
+                                    <span style={{ fontSize: '0.9em', color: '#312e81', fontWeight: 500 }}>👤 {vendor ? vendor.email : 'Vendedor Desconocido'}</span>
+                                    <span style={{ fontSize: '0.95em', color: '#4f46e5', fontWeight: 'bold' }}>{formatCurrency(c.montoComision)}</span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
 
                 {/* Products / Services Table */}
                 <h4 style={{ fontSize: '1em', borderBottom: '2px solid #e2e8f0', paddingBottom: '5px', marginTop: '20px' }}>Productos / Servicios</h4>

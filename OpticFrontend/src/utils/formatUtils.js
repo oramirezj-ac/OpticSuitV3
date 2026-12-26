@@ -69,14 +69,28 @@ export const formatCurrency = (amount, withDecimals = false) => {
 
 /**
  * Format a folio for display by stripping the trailing 'D' or '-Dn' if present,
- * to hide duplicate markers from the UI.
+ * as well as single-letter duplicate prefixes like 'D-' or 'A-', to hide duplicate
+ * markers from the UI and only show the clean folio.
  * 
  * @param {string} folio 
  * @returns {string} Formatted folio
  */
 export const formatFolioDisplay = (folio) => {
     if (!folio) return '';
-    let displayFolio = String(folio);
-    // Remove trailing '-D', 'D', '-D1', 'D2', etc.
+    let displayFolio = String(folio).trim();
+
+    // 1. Keep standard system folios (VM-xxxx, MED-xxxx, CL-xxxx) intact
+    if (/^(VM|MED|CL)-\d+/i.test(displayFolio)) {
+        return displayFolio.toUpperCase();
+    }
+
+    // 2. If it contains a 4-digit folio number (e.g., D-0660, 0660-D1, A-0660, 0660)
+    // Extract the clean 4-digit number part
+    const match = displayFolio.match(/\d{4}/);
+    if (match) {
+        return match[0];
+    }
+
+    // 3. Fallback: Strip trailing duplicate markers
     return displayFolio.replace(/-?D\d*$/i, '');
 };

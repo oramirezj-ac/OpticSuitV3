@@ -56,12 +56,12 @@ namespace OpticBackend.Services.Sales
         {
             if (string.IsNullOrEmpty(folio)) return new List<Sale>();
 
-            // Regla: mostrar todas las notas que coincidan (duplicados incluidos)
+            // Regla: mostrar todas las notas que contengan el folio buscado (duplicados, prefijos y sufijos incluidos)
             return await _context.Ventas
                 .Include(v => v.Paciente)
                 .Include(v => v.Consulta)
                 .ThenInclude(c => c.Paciente)
-                .Where(v => v.FolioFisico == folio || v.FolioFisico.StartsWith(folio + "-D"))
+                .Where(v => v.FolioFisico != null && v.FolioFisico.Contains(folio))
                 .OrderByDescending(v => v.Fecha)
                 .ToListAsync();
         }
