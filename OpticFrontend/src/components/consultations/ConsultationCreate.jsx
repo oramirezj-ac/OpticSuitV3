@@ -4,6 +4,7 @@ import ConsultationCreatePatientSelector from './ConsultationCreatePatientSelect
 import ConsultationCreateForm from './ConsultationCreateForm';
 import ConsultationCreateSummary from './ConsultationCreateSummary';
 import SuccessOverlay from '../common/SuccessOverlay';
+import { formatPatientName } from '../../utils/formatUtils';
 import './ConsultationCreate.css';
 
 const ConsultationCreate = ({ onNavigate, params }) => {
@@ -34,7 +35,7 @@ const ConsultationCreate = ({ onNavigate, params }) => {
                 <div className="card">
                     <div className="patient-banner mb-6">
                         <span className="label">Paciente:</span>
-                        <span className="name">{selectedPatient.nombre} {selectedPatient.apellidoPaterno} {selectedPatient.apellidoMaterno}</span>
+                        <span className="name">{formatPatientName(selectedPatient)}</span>
                     </div>
 
                     <form onSubmit={handleSave}>

@@ -1,5 +1,6 @@
 import React from 'react';
 import SuccessOverlay from '../common/SuccessOverlay';
+import { formatPatientName } from '../../utils/formatUtils';
 import { useConsultationGraduations } from './useConsultationGraduations';
 import ConsultationGraduationsSummaryCard from './ConsultationGraduationsSummaryCard';
 import ConsultationGraduationsList from './ConsultationGraduationsList';
@@ -51,7 +52,7 @@ const ConsultationGraduations = ({ onNavigate, params }) => {
                     <h2><span className="icon">👓</span> Graduaciones de Consulta</h2>
                     <div className="patient-context" style={{ marginTop: '4px' }}>
                         Paciente:&nbsp;
-                        <strong>{patient ? `${patient.nombre} ${patient.apellidoPaterno || ''}` : '—'}</strong>
+                        <strong>{formatPatientName(patient, '—')}</strong>
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>

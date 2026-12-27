@@ -1,6 +1,6 @@
 import React from 'react';
 import { formatDateLong } from '../../../utils/dateUtils';
-import { formatPhoneNumber } from '../../../utils/formatUtils';
+import { formatPhoneNumber, formatPatientName } from '../../../utils/formatUtils';
 
 const PatientHeader = ({ patient, onBack, onEdit }) => {
     const isPresbyopicRisk = patient.edad && patient.edad >= 40;
@@ -10,7 +10,7 @@ const PatientHeader = ({ patient, onBack, onEdit }) => {
             <div className="patient-header-top">
                 <button className="btn-back" onClick={onBack}>← Volver a Lista</button>
                 <div className="patient-identity">
-                    <h2>{patient.nombre} {patient.apellidoPaterno} {patient.apellidoMaterno}</h2>
+                    <h2>{formatPatientName(patient)}</h2>
                     <div className="patient-badges">
                         <span className="badge-age">{patient.edad ? `${patient.edad} Años` : 'Edad N/D'}</span>
                         {isPresbyopicRisk && <span className="badge-warning">⚠️ Revisar Adición</span>}

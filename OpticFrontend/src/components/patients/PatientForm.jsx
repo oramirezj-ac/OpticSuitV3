@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import './../users/UserForm.css'; // Reutilizamos estilos del modal
 import SuccessOverlay from '../common/SuccessOverlay';
 import { calculateAgeFromDate, calculateDateFromAge, formatDateForInput } from '../../utils/dateUtils';
+import { formatPatientName } from '../../utils/formatUtils';
 import { checkDuplicates, createPatient, updatePatient } from '../../services/patientApi';
 
 const PatientForm = ({ patient, onClose, onSuccess, onNavigate }) => {
@@ -171,7 +172,7 @@ const PatientForm = ({ patient, onClose, onSuccess, onNavigate }) => {
                         <div style={{ marginBottom: '15px', padding: '10px', background: '#f0f9ff', borderRadius: '6px', border: '1px solid #bae6fd' }}>
                             <h4 style={{ margin: '0 0 5px 0', fontSize: '0.9rem', color: '#0369a1' }}>Datos que intenta registrar:</h4>
                             <p style={{ margin: 0, fontSize: '0.9rem' }}>
-                                <strong>Nombre:</strong> {formData.nombre} {formData.apellidoPaterno} {formData.apellidoMaterno}<br />
+                                <strong>Nombre:</strong> {formatPatientName(formData)}<br />
                                 <strong>Teléfono:</strong> {formData.telefono || 'N/A'}<br />
                                 <strong>Dirección:</strong> {formData.direccion || 'N/A'}
                             </p>
@@ -192,7 +193,7 @@ const PatientForm = ({ patient, onClose, onSuccess, onNavigate }) => {
                             <tbody>
                                 {duplicates.map(d => (
                                     <tr key={d.id}>
-                                        <td>{d.nombre} {d.apellidoPaterno} {d.apellidoMaterno}</td>
+                                        <td>{formatPatientName(d)}</td>
                                         <td>{d.telefono}</td>
                                         <td>{d.direccion}</td>
                                         <td>

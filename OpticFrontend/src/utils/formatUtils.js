@@ -94,3 +94,30 @@ export const formatFolioDisplay = (folio) => {
     // 3. Fallback: Strip trailing duplicate markers
     return displayFolio.replace(/-?D\d*$/i, '');
 };
+
+/**
+ * Format a patient's full name consistently across the application
+ * (nombre + apellidoPaterno + apellidoMaterno), ignoring null/empty values
+ * and collapsing extra spaces.
+ *
+ * @param {Object|string|null|undefined} patient - Patient object or preformatted name string
+ * @param {string} [fallback=''] - Fallback text when no name parts are available
+ * @returns {string} Clean full name or fallback
+ */
+export const formatPatientName = (patient, fallback = '') => {
+    if (!patient) return fallback;
+    if (typeof patient === 'string') return patient.trim() || fallback;
+
+    const fullName = [
+        patient.nombre,
+        patient.apellidoPaterno,
+        patient.apellidoMaterno
+    ]
+        .map((part) => (part ? String(part).trim() : ''))
+        .filter(Boolean)
+        .join(' ');
+
+    if (fullName) return fullName;
+
+    return (patient.nombreCompleto ? String(patient.nombreCompleto).trim() : '') || fallback;
+};

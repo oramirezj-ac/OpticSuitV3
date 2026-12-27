@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiClient } from '../../services/apiClient';
 import SuccessOverlay from '../common/SuccessOverlay';
 import { formatDateForInput } from '../../utils/dateUtils';
+import { formatPatientName } from '../../utils/formatUtils';
 import './ConsultationCreate.css';
 
 const ConsultationEdit = ({ onNavigate, params }) => {
@@ -165,7 +166,7 @@ const ConsultationEdit = ({ onNavigate, params }) => {
                 {selectedPatient && (
                     <div className="patient-banner mb-6">
                         <span className="label">Paciente:</span>
-                        <span className="name">{selectedPatient.nombre} {selectedPatient.apellidoPaterno}</span>
+                        <span className="name">{formatPatientName(selectedPatient)}</span>
                     </div>
                 )}
 

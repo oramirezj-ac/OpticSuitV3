@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePatientData } from '../../hooks/usePatientData';
 import { formatDateForInput } from '../../utils/dateUtils';
+import { formatPatientName } from '../../utils/formatUtils';
 import SaleDetailModal from './details/SaleDetailModal';
 import PatientHeader from './details/PatientHeader';
 import PatientSummary from './details/PatientSummary';
@@ -52,7 +53,7 @@ const PatientDetails = ({ patientId, onBack, onNavigate, initialTab }) => {
         });
     };
 
-    const patientFullName = patient ? `${patient.nombre} ${patient.apellidoPaterno || ''} ${patient.apellidoMaterno || ''}`.trim() : '';
+    const patientFullName = formatPatientName(patient);
 
     const handleSaleUpdated = (updatedSale) => {
         setSelectedSale(updatedSale);

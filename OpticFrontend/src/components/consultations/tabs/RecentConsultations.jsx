@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { formatDateLong } from '../../../utils/dateUtils';
-import { formatCurrency } from '../../../utils/formatUtils';
+import { formatCurrency, formatPatientName } from '../../../utils/formatUtils';
 import { apiClient } from '../../../services/apiClient';
 
 const RecentConsultations = ({ onNavigate, tipoConsulta, title }) => {
@@ -60,7 +60,7 @@ const RecentConsultations = ({ onNavigate, tipoConsulta, title }) => {
                                     <tr key={c.id}>
                                         <td className="font-medium text-slate-700">{formatDateLong(c.fecha)}</td>
                                         <td className="font-bold text-slate-800">
-                                            {c.paciente ? `${c.paciente.nombre} ${c.paciente.apellidoPaterno || ''}` : 'Desconocido'}
+                                            {formatPatientName(c.paciente, 'Desconocido')}
                                         </td>
                                         {tipoConsulta !== 'consulta_lentes' && (
                                             <td className="text-slate-600">{c.motivoConsulta || 'Consulta General'}</td>
@@ -90,7 +90,7 @@ const RecentConsultations = ({ onNavigate, tipoConsulta, title }) => {
                                                         title="Gestionar Graduaciones"
                                                         onClick={() => onNavigate('consultation-graduations', { 
                                                             patientId: c.pacienteId, 
-                                                            patientName: c.paciente ? `${c.paciente.nombre} ${c.paciente.apellidoPaterno || ''}` : 'Paciente',
+                                                            patientName: formatPatientName(c.paciente, 'Paciente'),
                                                             consultationId: c.id 
                                                         })}
                                                     >

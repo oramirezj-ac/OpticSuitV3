@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import PatientForm from './PatientForm';
 import './PatientsIndex.css';
 import './../users/UsersIndex.css'; // Reusing generic table styles
-import { formatPhoneNumber, formatFolioDisplay } from '../../utils/formatUtils';
+import { formatPhoneNumber, formatFolioDisplay, formatPatientName } from '../../utils/formatUtils';
 import { formatDateLong } from '../../utils/dateUtils';
 import { getPatients, getAuditPatients, getAuditYears, deletePatient } from '../../services/patientApi';
 
@@ -119,7 +119,7 @@ const PatientsIndex = ({ onNavigate }) => {
     };
 
     const requestDelete = (patient) => {
-        onNavigate('patients-delete', { patientId: patient.id, patientName: patient.nombre });
+        onNavigate('patients-delete', { patientId: patient.id, patientName: formatPatientName(patient) });
     };
 
     const handleModalSuccess = () => {
@@ -273,7 +273,7 @@ const PatientsIndex = ({ onNavigate }) => {
                                                         {formatFolioDisplay(item.folioFisico)}
                                                     </td>
                                                     <td style={{ fontWeight: '500' }}>
-                                                        {item.nombreCompleto}
+                                                        {formatPatientName(item)}
                                                     </td>
                                                     <td style={{ fontSize: '0.9rem' }}>
                                                         {formatDateLong(item.fechaVenta)}
@@ -286,7 +286,7 @@ const PatientsIndex = ({ onNavigate }) => {
                                         return (
                                             <tr key={item.id}>
                                                 <td style={{ fontWeight: '500' }}>
-                                                    {`${item.nombre} ${item.apellidoPaterno || ''} ${item.apellidoMaterno || ''}`.trim()}
+                                                    {formatPatientName(item)}
                                                 </td>
                                                 <td>{formatPhoneNumber(item.telefono) || '-'}</td>
                                                 <td>{item.edad ? `${item.edad} años` : '-'}</td>
@@ -305,7 +305,7 @@ const PatientsIndex = ({ onNavigate }) => {
                                                         title="Nueva Consulta"
                                                         onClick={() => onNavigate('consultation-create', { 
                                                             patientId: item.id, 
-                                                            patientName: `${item.nombre} ${item.apellidoPaterno || ''}` 
+                                                            patientName: formatPatientName(item) 
                                                         })}
                                                     >
                                                         ➕

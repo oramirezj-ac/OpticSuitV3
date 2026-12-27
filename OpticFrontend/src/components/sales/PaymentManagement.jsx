@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiClient } from '../../services/apiClient';
-import { formatCurrency, formatFolioDisplay } from '../../utils/formatUtils';
+import { formatCurrency, formatFolioDisplay, formatPatientName } from '../../utils/formatUtils';
 import { formatDateLong } from '../../utils/dateUtils';
 import { getUsers } from '../../services/userApi';
 import EditSaleModal from '../patients/details/EditSaleModal';
@@ -109,11 +109,7 @@ const PaymentManagement = ({ onNavigate, params }) => {
                     <div>
                         <strong style={{ color: '#64748b', fontSize: '0.9em' }}>PACIENTE:</strong>
                         <div style={{ fontWeight: 'bold', color: '#1e293b' }}>
-                            {sale.paciente 
-                                ? `${sale.paciente.nombre} ${sale.paciente.apellidoPaterno || ''} ${sale.paciente.apellidoMaterno || ''}` 
-                                : (sale.consulta?.paciente 
-                                    ? `${sale.consulta.paciente.nombre} ${sale.consulta.paciente.apellidoPaterno || ''}` 
-                                    : 'Venta Directa / Mostrador')}
+                            {formatPatientName(sale.paciente || sale.consulta?.paciente, 'Venta Directa / Mostrador')}
                         </div>
                     </div>
                     <div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { formatDateLong } from '../../utils/dateUtils';
-import { formatCurrency, formatFolioDisplay } from '../../utils/formatUtils';
+import { formatCurrency, formatFolioDisplay, formatPatientName } from '../../utils/formatUtils';
 
 const SalesIndexTable = ({ sales, activeTab, onNavigate }) => {
 
@@ -57,11 +57,7 @@ const SalesIndexTable = ({ sales, activeTab, onNavigate }) => {
                                             ) : (
                                                 <div className="flex flex-col">
                                                     <span className="font-bold">
-                                                        {sale.paciente 
-                                                            ? `${sale.paciente.nombre} ${sale.paciente.apellidoPaterno || ''}` 
-                                                            : (sale.consulta?.paciente 
-                                                                ? `${sale.consulta.paciente.nombre} ${sale.consulta.paciente.apellidoPaterno || ''}` 
-                                                                : 'Venta Directa')}
+                                                        {formatPatientName(sale.paciente || sale.consulta?.paciente, 'Venta Directa')}
                                                     </span>
                                                     {activeTab === 'consultations' && sale.consulta && (
                                                         <span className="text-xs text-slate-500 italic">

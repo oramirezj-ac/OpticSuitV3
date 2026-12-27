@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatPatientName } from '../../utils/formatUtils';
 
 const ConsultationCreatePatientSelector = ({
     selectionTab, setSelectionTab, recentPatients, searchQuery, setSearchQuery, handleSearch,
@@ -19,7 +20,7 @@ const ConsultationCreatePatientSelector = ({
                         {recentPatients.map(p => (
                             <div key={p.id} className="patient-item p-4 border rounded hover:bg-slate-50 cursor-pointer flex justify-between items-center" onClick={() => setSelectedPatient(p)}>
                                 <div>
-                                    <span className="font-bold text-slate-800">{p.nombre} {p.apellidoPaterno} {p.apellidoMaterno}</span>
+                                    <span className="font-bold text-slate-800">{formatPatientName(p)}</span>
                                     <span className="text-xs text-slate-400 ml-4">Visto el: {new Date(p.fechaActualizacion).toLocaleDateString()}</span>
                                 </div>
                                 <button className="btn-secondary text-xs">Seleccionar</button>
@@ -42,7 +43,7 @@ const ConsultationCreatePatientSelector = ({
                         <div className="search-results recent-list grid grid-cols-1 gap-3">
                             {searchResults.map(p => (
                                 <div key={p.id} className="patient-item p-4 border rounded hover:bg-slate-50 cursor-pointer flex justify-between items-center" onClick={() => setSelectedPatient(p)}>
-                                    <span className="font-bold text-slate-800">{p.nombre} {p.apellidoPaterno} {p.apellidoMaterno}</span>
+                                    <span className="font-bold text-slate-800">{formatPatientName(p)}</span>
                                     <button className="btn-secondary text-xs">Seleccionar</button>
                                 </div>
                             ))}
