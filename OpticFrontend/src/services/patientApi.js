@@ -6,13 +6,18 @@ import { apiClient } from './apiClient';
 
 /**
  * Obtiene lista paginada de pacientes
- * @param {Object} params - Parámetros de consulta (search, page, pageSize)
+ * @param {Object} params - Parámetros de consulta (search, nombre, apellidoPaterno, apellidoMaterno, telefono, direccion, page, pageSize)
  * @returns {Promise<Object>} { items, totalItems, page, pageSize, totalPages }
  */
 export const getPatients = async (params = {}) => {
     const queryParams = new URLSearchParams();
 
     if (params.search) queryParams.append('search', params.search);
+    if (params.nombre?.trim()) queryParams.append('nombre', params.nombre.trim());
+    if (params.apellidoPaterno?.trim()) queryParams.append('apellidoPaterno', params.apellidoPaterno.trim());
+    if (params.apellidoMaterno?.trim()) queryParams.append('apellidoMaterno', params.apellidoMaterno.trim());
+    if (params.telefono?.trim()) queryParams.append('telefono', params.telefono.trim());
+    if (params.direccion?.trim()) queryParams.append('direccion', params.direccion.trim());
     if (params.page) queryParams.append('page', params.page);
     if (params.pageSize) queryParams.append('pageSize', params.pageSize);
 

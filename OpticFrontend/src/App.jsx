@@ -49,6 +49,7 @@ function App() {
     sessionStorage.removeItem('patientsActiveTab');
     sessionStorage.removeItem('patientsPage');
     sessionStorage.removeItem('patientsSearchTerm');
+    sessionStorage.removeItem('patientsSearchFilters');
     setIsLoggedIn(false);
     setCurrentPage('dashboard');
   };
@@ -68,6 +69,7 @@ function App() {
         sessionStorage.removeItem('patientsActiveTab');
         sessionStorage.removeItem('patientsPage');
         sessionStorage.removeItem('patientsSearchTerm');
+        sessionStorage.removeItem('patientsSearchFilters');
     }
     setCurrentPage(page);
     setNavigationParams(params);

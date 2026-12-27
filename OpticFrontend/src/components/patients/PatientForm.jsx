@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import './../users/UserForm.css'; // Reutilizamos estilos del modal
 import SuccessOverlay from '../common/SuccessOverlay';
-import { calculateAgeFromDate, calculateDateFromAge, formatDateForInput } from '../../utils/dateUtils';
+import { calculateAgeFromDate, calculateDateFromAge, formatDateForInput, getTodayLocalDate } from '../../utils/dateUtils';
 import { formatPatientName } from '../../utils/formatUtils';
 import { checkDuplicates, createPatient, updatePatient } from '../../services/patientApi';
 
@@ -24,26 +24,31 @@ const PatientForm = ({ patient, onClose, onSuccess, onNavigate }) => {
     const [loading, setLoading] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
     const [error, setError] = useState(null);
+    const [isEstimatedDob, setIsEstimatedDob] = useState(false);
 
     useEffect(() => {
         if (patient) {
+            const formattedDob = formatDateForInput(patient.fechaNacimiento);
+            const computedAge = patient.edad ?? calculateAgeFromDate(formattedDob);
             setFormData({
-                nombre: patient.nombre,
+                nombre: patient.nombre || '',
                 apellidoPaterno: patient.apellidoPaterno || '',
                 apellidoMaterno: patient.apellidoMaterno || '',
                 telefono: patient.telefono || '',
                 email: patient.email || '',
                 direccion: patient.direccion || '',
-                fechaNacimiento: patient.fechaNacimiento || '',
-                edad: patient.edad || calculateAgeFromDate(patient.fechaNacimiento),
+                fechaNacimiento: formattedDob,
+                edad: computedAge !== null && computedAge !== undefined ? computedAge : '',
                 ocupacion: patient.ocupacion || '',
                 notas: patient.notas || '',
                 fechaRegistro: formatDateForInput(patient.fechaRegistro),
-                estaActivo: patient.estaActivo
+                estaActivo: patient.estaActivo ?? true
             });
+            setIsEstimatedDob(false);
         } else {
-            // Default to today for new patients, but allow change
-            setFormData(prev => ({ ...prev, fechaRegistro: new Date().toISOString().split('T')[0] }));
+            // Default to today's local date for new patients
+            setFormData(prev => ({ ...prev, fechaRegistro: getTodayLocalDate() }));
+            setIsEstimatedDob(false);
         }
     }, [patient]);
 
@@ -54,12 +59,15 @@ const PatientForm = ({ patient, onClose, onSuccess, onNavigate }) => {
         let newFormData = { ...formData, [name]: val };
 
         if (name === 'fechaNacimiento') {
-            newFormData.edad = calculateAgeFromDate(val);
+            setIsEstimatedDob(false);
+            const computedAge = calculateAgeFromDate(val);
+            newFormData.edad = computedAge !== null ? computedAge : '';
         } else if (name === 'edad') {
+            setIsEstimatedDob(true);
             newFormData.fechaNacimiento = calculateDateFromAge(val, newFormData.fechaRegistro);
         } else if (name === 'fechaRegistro') {
-            // Recalcular la fecha de nacimiento si cambia la fecha de registro y tenemos una edad
-            if (newFormData.edad) {
+            // Solo recalcular fechaNacimiento si provino de una edad aproximada ingresada manualmente
+            if (isEstimatedDob && newFormData.edad) {
                 newFormData.fechaNacimiento = calculateDateFromAge(newFormData.edad, val);
             }
         }
@@ -101,11 +109,12 @@ const PatientForm = ({ patient, onClose, onSuccess, onNavigate }) => {
                 await createPatient(finalPayload);
             }
 
+            // Refrescar datos de inmediato en segundo plano antes de cerrar el modal
+            if (onSuccess) onSuccess();
             setShowSuccess(true);
             setTimeout(() => {
-                onSuccess();
                 onClose();
-            }, 1500);
+            }, 600);
         } catch (err) {
             console.error(err);
             setError(err.message);
@@ -119,11 +128,10 @@ const PatientForm = ({ patient, onClose, onSuccess, onNavigate }) => {
         try {
             // Check if we need to update the date to an older one
             if (formData.fechaRegistro && existingPatient.fechaRegistro) {
-                const newDate = new Date(formData.fechaRegistro);
-                const oldDate = new Date(existingPatient.fechaRegistro);
+                const existingDateStr = formatDateForInput(existingPatient.fechaRegistro);
 
-                // Compare timestamps, if new date is older (smaller timestamp)
-                if (newDate < oldDate) {
+                // Compare YYYY-MM-DD strings to avoid timezone shift
+                if (existingDateStr && formData.fechaRegistro < existingDateStr) {
                     // Construct update payload using existing patient data but with new date
                     const updatePayload = {
                         nombre: existingPatient.nombre,
@@ -132,10 +140,10 @@ const PatientForm = ({ patient, onClose, onSuccess, onNavigate }) => {
                         telefono: existingPatient.telefono,
                         email: existingPatient.email,
                         direccion: existingPatient.direccion,
-                        fechaNacimiento: existingPatient.fechaNacimiento,
+                        fechaNacimiento: existingPatient.fechaNacimiento || null,
                         ocupacion: existingPatient.ocupacion,
                         notas: existingPatient.notas,
-                        fechaRegistro: formData.fechaRegistro, // The new older date
+                        fechaRegistro: new Date(formData.fechaRegistro + 'T00:00:00Z').toISOString(),
                         estaActivo: existingPatient.estaActivo
                     };
 

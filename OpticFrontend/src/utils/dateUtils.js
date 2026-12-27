@@ -99,3 +99,16 @@ export const formatDateForInput = (dateInput) => {
         return dateInput.toString().split('T')[0];
     }
 };
+
+/**
+ * Devuelve la fecha local de hoy en formato YYYY-MM-DD
+ * (evita que toISOString() salte al día siguiente en horarios vespertinos en México).
+ * @returns {string}
+ */
+export const getTodayLocalDate = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};

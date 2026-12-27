@@ -133,7 +133,12 @@ namespace OpticBackend.Controllers
         // GET: api/patients
         [HttpGet]
         public async Task<ActionResult<object>> GetPatients(
-            [FromQuery] string? search, 
+            [FromQuery] string? search,
+            [FromQuery] string? nombre,
+            [FromQuery] string? apellidoPaterno,
+            [FromQuery] string? apellidoMaterno,
+            [FromQuery] string? telefono,
+            [FromQuery] string? direccion,
             [FromQuery] int page = 1, 
             [FromQuery] int pageSize = 50)
         {
@@ -141,7 +146,56 @@ namespace OpticBackend.Controllers
             {
                 var query = _context.Pacientes.AsQueryable();
 
-                if (!string.IsNullOrEmpty(search))
+                bool hasFieldFilters =
+                    !string.IsNullOrWhiteSpace(nombre) ||
+                    !string.IsNullOrWhiteSpace(apellidoPaterno) ||
+                    !string.IsNullOrWhiteSpace(apellidoMaterno) ||
+                    !string.IsNullOrWhiteSpace(telefono) ||
+                    !string.IsNullOrWhiteSpace(direccion);
+
+                if (hasFieldFilters)
+                {
+                    if (!string.IsNullOrWhiteSpace(nombre))
+                    {
+                        string pattern = BuildAccentInsensitiveRegex(nombre.Trim());
+                        query = query.Where(p => p.Nombre != null && Regex.IsMatch(p.Nombre, pattern, RegexOptions.IgnoreCase));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(apellidoPaterno))
+                    {
+                        string pattern = BuildAccentInsensitiveRegex(apellidoPaterno.Trim());
+                        query = query.Where(p => p.ApellidoPaterno != null && Regex.IsMatch(p.ApellidoPaterno, pattern, RegexOptions.IgnoreCase));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(apellidoMaterno))
+                    {
+                        string pattern = BuildAccentInsensitiveRegex(apellidoMaterno.Trim());
+                        query = query.Where(p => p.ApellidoMaterno != null && Regex.IsMatch(p.ApellidoMaterno, pattern, RegexOptions.IgnoreCase));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(telefono))
+                    {
+                        string digits = Regex.Replace(telefono, @"\D", "");
+                        if (digits.Length > 0)
+                        {
+                            // Match digits even if stored with spaces, dashes, or parentheses
+                            string phonePattern = string.Join(@"\D*", digits.Select(c => Regex.Escape(c.ToString())));
+                            query = query.Where(p => p.Telefono != null && Regex.IsMatch(p.Telefono, phonePattern));
+                        }
+                        else
+                        {
+                            string phonePattern = Regex.Escape(telefono.Trim());
+                            query = query.Where(p => p.Telefono != null && Regex.IsMatch(p.Telefono, phonePattern, RegexOptions.IgnoreCase));
+                        }
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(direccion))
+                    {
+                        string pattern = BuildAccentInsensitiveRegex(direccion.Trim());
+                        query = query.Where(p => p.Direccion != null && Regex.IsMatch(p.Direccion, pattern, RegexOptions.IgnoreCase));
+                    }
+                }
+                else if (!string.IsNullOrEmpty(search))
                 {
                     search = search.Trim();
                     // Determine if the search is likely a phone number or email to avoid complex regex on them
@@ -187,6 +241,7 @@ namespace OpticBackend.Controllers
                     Telefono = p.Telefono,
                     Email = p.Email,
                     Direccion = p.Direccion,
+                    FechaNacimiento = p.FechaNacimiento,
                     Edad = p.FechaNacimiento.CalculateAge(), 
                     Ocupacion = p.Ocupacion,
                     Notas = p.Notas,
@@ -232,6 +287,7 @@ namespace OpticBackend.Controllers
                 Telefono = patient.Telefono,
                 Email = patient.Email,
                 Direccion = patient.Direccion,
+                FechaNacimiento = patient.FechaNacimiento,
                 Edad = patient.FechaNacimiento.CalculateAge(),
                 Ocupacion = patient.Ocupacion,
                 Notas = patient.Notas,
@@ -276,6 +332,10 @@ namespace OpticBackend.Controllers
                 if (finalFechaRegistro.Kind == DateTimeKind.Unspecified)
                 {
                     finalFechaRegistro = DateTime.SpecifyKind(finalFechaRegistro, DateTimeKind.Utc);
+                }
+                else if (finalFechaRegistro.Kind == DateTimeKind.Local)
+                {
+                    finalFechaRegistro = finalFechaRegistro.ToUniversalTime();
                 }
 
                 var patient = new Patient
@@ -329,7 +389,14 @@ namespace OpticBackend.Controllers
             if (model.FechaRegistro.HasValue) 
             {
                 var dt = model.FechaRegistro.Value;
-                if (dt.Kind == DateTimeKind.Unspecified) dt = DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+                if (dt.Kind == DateTimeKind.Unspecified)
+                {
+                    dt = DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+                }
+                else if (dt.Kind == DateTimeKind.Local)
+                {
+                    dt = dt.ToUniversalTime();
+                }
                 patient.FechaRegistro = dt;
             }
             patient.EstaActivo = model.EstaActivo;
@@ -399,17 +466,29 @@ namespace OpticBackend.Controllers
         {
             if (string.IsNullOrWhiteSpace(input)) return string.Empty;
 
-            // Escape special regex characters in the input
-            string escapedInput = Regex.Escape(input);
+            // Split on spaces and dots so "ma de jesus" matches "Ma. de Jesús"
+            // and "av hidalgo" matches "Av. Hidalgo" (and vice versa).
+            var tokens = Regex.Split(input.Trim(), @"[\s.]+")
+                .Where(t => !string.IsNullOrEmpty(t))
+                .Select(token =>
+                {
+                    string escaped = Regex.Escape(token);
+                    // Bidirectional accent-insensitive vowel groups (handles both accented & plain input)
+                    escaped = Regex.Replace(escaped, "[aáàä]", "[aáàäAÁÀÄ]", RegexOptions.IgnoreCase);
+                    escaped = Regex.Replace(escaped, "[eéèë]", "[eéèëEÉÈË]", RegexOptions.IgnoreCase);
+                    escaped = Regex.Replace(escaped, "[iíìï]", "[iíìïIÍÌÏ]", RegexOptions.IgnoreCase);
+                    escaped = Regex.Replace(escaped, "[oóòö]", "[oóòöOÓÒÖ]", RegexOptions.IgnoreCase);
+                    escaped = Regex.Replace(escaped, "[uúùü]", "[uúùüUÚÙÜ]", RegexOptions.IgnoreCase);
+                    return escaped;
+                })
+                .ToList();
 
-            // Replace vowels with regex groups that include accented variants
-            escapedInput = Regex.Replace(escapedInput, "a", "[aáäAÁÄ]", RegexOptions.IgnoreCase);
-            escapedInput = Regex.Replace(escapedInput, "e", "[eéëEÉË]", RegexOptions.IgnoreCase);
-            escapedInput = Regex.Replace(escapedInput, "i", "[iíïIÍÏ]", RegexOptions.IgnoreCase);
-            escapedInput = Regex.Replace(escapedInput, "o", "[oóöOÓÖ]", RegexOptions.IgnoreCase);
-            escapedInput = Regex.Replace(escapedInput, "u", "[uúüUÚÜ]", RegexOptions.IgnoreCase);
+            if (tokens.Count == 0)
+            {
+                return Regex.Escape(input.Trim());
+            }
 
-            return escapedInput;
+            return string.Join(@"[\s.]+", tokens);
         }
     }
 }

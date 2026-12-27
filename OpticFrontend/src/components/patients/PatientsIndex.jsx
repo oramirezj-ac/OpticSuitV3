@@ -1,10 +1,32 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import PatientForm from './PatientForm';
 import './PatientsIndex.css';
 import './../users/UsersIndex.css'; // Reusing generic table styles
 import { formatPhoneNumber, formatFolioDisplay, formatPatientName } from '../../utils/formatUtils';
 import { formatDateLong } from '../../utils/dateUtils';
-import { getPatients, getAuditPatients, getAuditYears, deletePatient } from '../../services/patientApi';
+import { getPatients, getAuditPatients, getAuditYears } from '../../services/patientApi';
+
+const EMPTY_SEARCH_FILTERS = {
+    nombre: '',
+    apellidoPaterno: '',
+    apellidoMaterno: '',
+    telefono: '',
+    direccion: ''
+};
+
+const loadStoredSearchFilters = () => {
+    try {
+        const raw = sessionStorage.getItem('patientsSearchFilters');
+        if (!raw) return { ...EMPTY_SEARCH_FILTERS };
+        const parsed = JSON.parse(raw);
+        return { ...EMPTY_SEARCH_FILTERS, ...parsed };
+    } catch {
+        return { ...EMPTY_SEARCH_FILTERS };
+    }
+};
+
+const hasAnySearchFilter = (filters) =>
+    Object.values(filters).some((value) => String(value || '').trim() !== '');
 
 const PatientsIndex = ({ onNavigate }) => {
     // Tab State: 'recent', 'search', 'all', 'audit'
@@ -15,10 +37,14 @@ const PatientsIndex = ({ onNavigate }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // Pagination & Search State
+    // Pagination & Multi-field Search State
     const [page, setPage] = useState(() => parseInt(sessionStorage.getItem('patientsPage')) || 1);
     const [totalPages, setTotalPages] = useState(1);
-    const [searchTerm, setSearchTerm] = useState(() => sessionStorage.getItem('patientsSearchTerm') || '');
+    const [totalItems, setTotalItems] = useState(0);
+    const [searchFilters, setSearchFilters] = useState(loadStoredSearchFilters);
+    const [appliedSearchFilters, setAppliedSearchFilters] = useState(loadStoredSearchFilters);
+    const [searchTrigger, setSearchTrigger] = useState(0);
+    const nombreInputRef = useRef(null);
 
     // Modal State
     const [showModal, setShowModal] = useState(false);
@@ -33,10 +59,14 @@ const PatientsIndex = ({ onNavigate }) => {
     useEffect(() => {
         sessionStorage.setItem('patientsActiveTab', activeTab);
         sessionStorage.setItem('patientsPage', page.toString());
-        sessionStorage.setItem('patientsSearchTerm', searchTerm);
-    }, [activeTab, page, searchTerm]);
+        if (hasAnySearchFilter(appliedSearchFilters)) {
+            sessionStorage.setItem('patientsSearchFilters', JSON.stringify(appliedSearchFilters));
+        } else {
+            sessionStorage.removeItem('patientsSearchFilters');
+        }
+    }, [activeTab, page, appliedSearchFilters]);
 
-    const fetchPatients = useCallback(async (currentTab, currentPage, search) => {
+    const fetchPatients = useCallback(async (currentTab, currentPage, filters = EMPTY_SEARCH_FILTERS) => {
         setLoading(true);
         setError(null);
         try {
@@ -44,27 +74,37 @@ const PatientsIndex = ({ onNavigate }) => {
                 const data = await getPatients({ page: 1, pageSize: 10 });
                 setPatients(data.items || []);
                 setTotalPages(data.totalPages || 1);
+                setTotalItems(data.totalItems || 0);
             } else if (currentTab === 'all') {
                 const data = await getPatients({ page: currentPage, pageSize: 30 });
                 setPatients(data.items || []);
                 setTotalPages(data.totalPages || 1);
+                setTotalItems(data.totalItems || 0);
             } else if (currentTab === 'search') {
-                if (!search) {
+                if (!hasAnySearchFilter(filters)) {
                     setPatients([]);
+                    setTotalPages(1);
+                    setTotalItems(0);
                     setLoading(false);
                     return;
                 }
-                const data = await getPatients({ search, page: 1, pageSize: 50 });
+                const data = await getPatients({ ...filters, page: currentPage, pageSize: 50 });
                 setPatients(data.items || []);
                 setTotalPages(data.totalPages || 1);
+                setTotalItems(data.totalItems || 0);
             } else if (currentTab === 'audit') {
                 if (!auditYear || !auditLetter) {
                     setPatients([]);
+                    setTotalPages(1);
+                    setTotalItems(0);
                     setLoading(false);
                     return;
                 }
                 const data = await getAuditPatients(auditYear, auditLetter);
-                setPatients(Array.isArray(data) ? data : []);
+                const list = Array.isArray(data) ? data : [];
+                setPatients(list);
+                setTotalPages(1);
+                setTotalItems(list.length);
             }
         } catch (err) {
             console.error(err);
@@ -83,29 +123,67 @@ const PatientsIndex = ({ onNavigate }) => {
         }
     }, []);
 
-    // Effect to refetch when tab or page changes
+    // Effect to refetch when tab, page, or submitted search changes
     useEffect(() => {
         if (activeTab === 'audit') {
             fetchAvailableYears();
-            if (auditYear && auditLetter) fetchPatients('audit', 1, '');
-            else setPatients([]);
+            if (auditYear && auditLetter) {
+                fetchPatients('audit', 1);
+            } else {
+                setPatients([]);
+                setTotalItems(0);
+                setLoading(false);
+            }
         } else if (activeTab === 'search') {
-            if (searchTerm) fetchPatients('search', 1, searchTerm);
-            else setPatients([]);
+            if (hasAnySearchFilter(appliedSearchFilters)) {
+                fetchPatients('search', page, appliedSearchFilters);
+            } else {
+                setPatients([]);
+                setTotalPages(1);
+                setTotalItems(0);
+                setLoading(false);
+            }
         } else {
-            fetchPatients(activeTab, page, '');
+            fetchPatients(activeTab, page);
         }
-    }, [activeTab, page, fetchPatients, fetchAvailableYears]);
+    }, [activeTab, page, appliedSearchFilters, searchTrigger, auditYear, auditLetter, fetchPatients, fetchAvailableYears]);
 
     const handleTabChange = (tab) => {
         setActiveTab(tab);
         setPage(1); // Reset page on tab switch
-        setSearchTerm(''); // Clear search on tab switch
+        if (tab !== 'search') {
+            setSearchFilters({ ...EMPTY_SEARCH_FILTERS });
+            setAppliedSearchFilters({ ...EMPTY_SEARCH_FILTERS });
+            sessionStorage.removeItem('patientsSearchFilters');
+        }
+    };
+
+    const handleFilterChange = (e) => {
+        const { name, value } = e.target;
+        setSearchFilters((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleClearField = (fieldName) => {
+        setSearchFilters((prev) => ({ ...prev, [fieldName]: '' }));
     };
 
     const handleSearchSubmit = (e) => {
         e.preventDefault();
-        fetchPatients('search', 1, searchTerm);
+        setPage(1);
+        setAppliedSearchFilters({ ...searchFilters });
+        setSearchTrigger((prev) => prev + 1);
+    };
+
+    const handleResetSearch = () => {
+        setSearchFilters({ ...EMPTY_SEARCH_FILTERS });
+        setAppliedSearchFilters({ ...EMPTY_SEARCH_FILTERS });
+        setPatients([]);
+        setPage(1);
+        setTotalPages(1);
+        setTotalItems(0);
+        setError(null);
+        sessionStorage.removeItem('patientsSearchFilters');
+        nombreInputRef.current?.focus();
     };
 
     const handleCreate = () => {
@@ -124,9 +202,12 @@ const PatientsIndex = ({ onNavigate }) => {
 
     const handleModalSuccess = () => {
         // Refresh current view
-        if (activeTab === 'search') fetchPatients('search', 1, searchTerm);
-        else fetchPatients(activeTab, page, '');
+        if (activeTab === 'search') fetchPatients('search', page, appliedSearchFilters);
+        else fetchPatients(activeTab, page);
     };
+
+    const hasTypedFilter = hasAnySearchFilter(searchFilters);
+    const hasSubmittedFilter = hasAnySearchFilter(appliedSearchFilters);
 
     return (
         <div className="patients-container">
@@ -169,18 +250,161 @@ const PatientsIndex = ({ onNavigate }) => {
 
             {/* Tab Content: Search */}
             {activeTab === 'search' && (
-                <div className="patients-search-bar" style={{ marginBottom: '20px' }}>
-                    <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '10px', width: '100%' }}>
-                        <input
-                            type="text"
-                            className="search-input"
-                            placeholder="Buscar por nombre, teléfono o email..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        <button type="submit" className="btn-search">Buscar</button>
-                    </form>
-                </div>
+                <form className="patients-search-panel" onSubmit={handleSearchSubmit}>
+                    <p className="patients-search-hint">
+                        Llena uno o varios campos para filtrar pacientes. Presiona <strong>Enter</strong> o haz clic en <strong>Buscar</strong>.
+                    </p>
+                    <div className="patients-search-grid">
+                        <div className="search-field">
+                            <label htmlFor="search-nombre">Nombre</label>
+                            <div className="search-input-wrap">
+                                <input
+                                    id="search-nombre"
+                                    ref={nombreInputRef}
+                                    type="text"
+                                    name="nombre"
+                                    className="form-input"
+                                    placeholder="Ej. María, Juan..."
+                                    value={searchFilters.nombre}
+                                    onChange={handleFilterChange}
+                                />
+                                {searchFilters.nombre && (
+                                    <button
+                                        type="button"
+                                        className="btn-clear-field"
+                                        title="Limpiar nombre"
+                                        aria-label="Limpiar nombre"
+                                        onClick={() => handleClearField('nombre')}
+                                    >
+                                        &times;
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="search-field">
+                            <label htmlFor="search-paterno">Apellido Paterno</label>
+                            <div className="search-input-wrap">
+                                <input
+                                    id="search-paterno"
+                                    type="text"
+                                    name="apellidoPaterno"
+                                    className="form-input"
+                                    placeholder="Ej. Ramírez, López..."
+                                    value={searchFilters.apellidoPaterno}
+                                    onChange={handleFilterChange}
+                                />
+                                {searchFilters.apellidoPaterno && (
+                                    <button
+                                        type="button"
+                                        className="btn-clear-field"
+                                        title="Limpiar apellido paterno"
+                                        aria-label="Limpiar apellido paterno"
+                                        onClick={() => handleClearField('apellidoPaterno')}
+                                    >
+                                        &times;
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="search-field">
+                            <label htmlFor="search-materno">Apellido Materno</label>
+                            <div className="search-input-wrap">
+                                <input
+                                    id="search-materno"
+                                    type="text"
+                                    name="apellidoMaterno"
+                                    className="form-input"
+                                    placeholder="Ej. García, Hernández..."
+                                    value={searchFilters.apellidoMaterno}
+                                    onChange={handleFilterChange}
+                                />
+                                {searchFilters.apellidoMaterno && (
+                                    <button
+                                        type="button"
+                                        className="btn-clear-field"
+                                        title="Limpiar apellido materno"
+                                        aria-label="Limpiar apellido materno"
+                                        onClick={() => handleClearField('apellidoMaterno')}
+                                    >
+                                        &times;
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="search-field">
+                            <label htmlFor="search-telefono">Teléfono</label>
+                            <div className="search-input-wrap">
+                                <input
+                                    id="search-telefono"
+                                    type="text"
+                                    name="telefono"
+                                    className="form-input"
+                                    placeholder="Ej. 352 501..."
+                                    value={searchFilters.telefono}
+                                    onChange={handleFilterChange}
+                                />
+                                {searchFilters.telefono && (
+                                    <button
+                                        type="button"
+                                        className="btn-clear-field"
+                                        title="Limpiar teléfono"
+                                        aria-label="Limpiar teléfono"
+                                        onClick={() => handleClearField('telefono')}
+                                    >
+                                        &times;
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="search-field">
+                            <label htmlFor="search-direccion">Domicilio</label>
+                            <div className="search-input-wrap">
+                                <input
+                                    id="search-direccion"
+                                    type="text"
+                                    name="direccion"
+                                    className="form-input"
+                                    placeholder="Ej. Hidalgo 145, Centro..."
+                                    value={searchFilters.direccion}
+                                    onChange={handleFilterChange}
+                                />
+                                {searchFilters.direccion && (
+                                    <button
+                                        type="button"
+                                        className="btn-clear-field"
+                                        title="Limpiar domicilio"
+                                        aria-label="Limpiar domicilio"
+                                        onClick={() => handleClearField('direccion')}
+                                    >
+                                        &times;
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="search-actions">
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={handleResetSearch}
+                                disabled={!hasTypedFilter && !hasSubmittedFilter && patients.length === 0}
+                            >
+                                Nueva búsqueda
+                            </button>
+                            <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={!hasTypedFilter}
+                            >
+                                Buscar
+                            </button>
+                        </div>
+                    </div>
+                </form>
             )}
 
             {/* Tab Content: Audit */}
@@ -235,8 +459,13 @@ const PatientsIndex = ({ onNavigate }) => {
             ) : (
                 <>
                     {activeTab === 'audit' && patients.length > 0 && (
-                        <div style={{ marginBottom: '10px', padding: '0 5px', color: '#64748b', fontWeight: '500', fontSize: '0.95rem' }}>
-                            Total de registros encontrados: <span style={{ color: '#3b82f6' }}>{patients.length}</span>
+                        <div className="search-results-meta">
+                            Total de registros encontrados: <span className="search-results-count">{patients.length}</span>
+                        </div>
+                    )}
+                    {activeTab === 'search' && hasSubmittedFilter && (
+                        <div className="search-results-meta">
+                            Resultados encontrados: <span className="search-results-count">{totalItems}</span>
                         </div>
                     )}
                     <div className="table-responsive">
@@ -253,6 +482,7 @@ const PatientsIndex = ({ onNavigate }) => {
                                     <tr>
                                         <th>Nombre Completo</th>
                                         <th>Teléfono</th>
+                                        {activeTab === 'search' && <th>Domicilio</th>}
                                         <th>Edad</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -289,6 +519,9 @@ const PatientsIndex = ({ onNavigate }) => {
                                                     {formatPatientName(item)}
                                                 </td>
                                                 <td>{formatPhoneNumber(item.telefono) || '-'}</td>
+                                                {activeTab === 'search' && (
+                                                    <td className="patients-address-cell">{item.direccion || '-'}</td>
+                                                )}
                                                 <td>{item.edad ? `${item.edad} años` : '-'}</td>
                                                 <td>
                                                     <button
@@ -318,8 +551,10 @@ const PatientsIndex = ({ onNavigate }) => {
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={activeTab === 'audit' ? 4 : 4} className="empty-state">
-                                            {activeTab === 'search' && !searchTerm ? 'Ingrese un término para buscar.' : 'No se encontraron registros.'}
+                                        <td colSpan={activeTab === 'search' ? 5 : 4} className="empty-state">
+                                            {activeTab === 'search' && !hasSubmittedFilter
+                                                ? 'Ingrese al menos un campo para buscar.'
+                                                : 'No se encontraron registros.'}
                                         </td>
                                     </tr>
                                 )}
@@ -327,8 +562,8 @@ const PatientsIndex = ({ onNavigate }) => {
                         </table>
                     </div>
 
-                    {/* Pagination Controls for 'all' tab */}
-                    {activeTab === 'all' && totalPages > 1 && (
+                    {/* Pagination Controls for 'all' and 'search' tabs */}
+                    {(activeTab === 'all' || activeTab === 'search') && totalPages > 1 && (
                         <div className="pagination-controls" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px', alignItems: 'center' }}>
                             <button
                                 className="btn-secondary"

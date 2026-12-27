@@ -20,39 +20,124 @@
     gap: 12px;
 }
 
-.patients-search-bar {
+.patients-search-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.patients-search-hint {
+    margin: 0 0 14px 0;
+    font-size: 0.88rem;
+    color: var(--slate-500);
+}
+
+.patients-search-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    grid-column: span 2;
+}
+
+.search-field label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--slate-700);
+}
+
+.search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-input-wrap .form-input {
+    padding-right: 34px;
+}
+
+.btn-clear-field {
+    position: absolute;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-full);
+    border: none;
+    background: var(--slate-100);
+    color: var(--slate-500);
+    font-size: 1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-clear-field:hover {
+    background: var(--slate-200);
+    color: var(--slate-800);
+}
+
+.search-actions {
+    grid-column: span 2;
     display: flex;
     gap: 10px;
-    margin-bottom: 20px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
 }
 
-.search-input {
+.search-actions .btn {
     padding: 10px 16px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    min-width: 300px;
-    font-size: 1rem;
-    outline: none;
-    transition: border-color 0.2s;
 }
 
-.search-input:focus {
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+.search-results-meta {
+    margin-bottom: 10px;
+    padding: 0 5px;
+    color: var(--slate-500);
+    font-weight: 500;
+    font-size: 0.92rem;
 }
 
-.btn-search {
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    color: #475569;
-    padding: 10px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
+.search-results-count {
+    color: var(--color-primario);
+    font-weight: 700;
 }
 
-.btn-search:hover {
-    background: #e2e8f0;
+.patients-address-cell {
+    max-width: 260px;
+    color: var(--slate-600);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 960px) {
+    .patients-search-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-field,
+    .search-actions {
+        grid-column: span 1;
+    }
+
+    .search-actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .patients-search-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Status Badges */

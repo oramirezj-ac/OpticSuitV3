@@ -18,7 +18,7 @@ export const usePatientData = (patientId, initialTab = 'summary') => {
     useEffect(() => {
         const fetchPatientDetails = async () => {
             if (!patientId) return;
-            setLoading(true);
+            if (refreshTrigger === 0) setLoading(true);
             try {
                 const data = await apiClient.get(`/api/patients/${patientId}`);
                 setPatient(data);
@@ -31,7 +31,7 @@ export const usePatientData = (patientId, initialTab = 'summary') => {
         };
 
         fetchPatientDetails();
-    }, [patientId]);
+    }, [patientId, refreshTrigger]);
 
     // Fetch Tab Data
     useEffect(() => {
