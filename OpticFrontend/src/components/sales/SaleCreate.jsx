@@ -105,8 +105,8 @@ const SaleCreate = ({ onNavigate, params }) => {
                     {
                         pacienteId: params?.patientId,
                         graduacionId: selectedGraduationId || null,
-                        descripcionManual: observaciones || "Venta de lentes/armazón"
-                        // Other fields can be expanded later
+                        descripcionManual: observaciones || "Venta de lentes/armazón",
+                        precioAplicado: parseFloat(totalVenta) || 0
                     }
                 ]
             };

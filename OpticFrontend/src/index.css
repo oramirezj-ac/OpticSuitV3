@@ -571,6 +571,40 @@ input[type=number] {
   background: var(--slate-400); 
 }
 
+/* Sale Detail / Payment Viewer shared blocks */
+.sale-empty-concepts {
+  color: var(--slate-400);
+  font-style: italic;
+  margin: 12px 0 20px 0;
+  font-size: 0.92rem;
+}
+
+.sale-observations-box {
+  background: var(--slate-50);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--color-primario);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin: -8px 0 20px 0;
+}
+
+.sale-observations-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--slate-500);
+  margin-bottom: 4px;
+}
+
+.sale-observations-text {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--slate-700);
+  white-space: pre-wrap;
+}
+
 /* 
  * NOTE: Los estilos CSS para la pantalla de carga inicial (`.initial-loader-*`)
  * se encuentran directamente en una etiqueta `<style>` dentro de `index.html`

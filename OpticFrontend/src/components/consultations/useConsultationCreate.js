@@ -145,10 +145,14 @@ export const useConsultationCreate = (params, onNavigate) => {
                     observacionesGenerales: `Cobro por ${tipoConsulta === 'consulta_medica' ? 'Consulta Médica' : 'Graduación'}`,
                     usuarioId: null,
                     detalles: [
-                        { descripcion: `${tipoConsulta === 'consulta_medica' ? 'Consulta Médica' : 'Graduación'}: ${form.motivoConsulta}`, cantidad: 1, precioAplicado: parseFloat(form.costoServicio || 0) },
+                        {
+                            pacienteId: selectedPatient.id,
+                            descripcionManual: `${tipoConsulta === 'consulta_medica' ? 'Consulta Médica' : 'Graduación'}: ${form.motivoConsulta}`,
+                            precioAplicado: parseFloat(form.costoServicio || 0)
+                        },
                         ...selectedProducts.map(p => ({
-                            descripcion: `Farmacia: ${p.name}`,
-                            cantidad: 1,
+                            pacienteId: selectedPatient.id,
+                            descripcionManual: `Farmacia: ${p.name}`,
                             precioAplicado: p.price
                         }))
                     ],

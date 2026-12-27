@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { formatDateLong } from '../../../utils/dateUtils';
-import { formatCurrency, formatFolioDisplay } from '../../../utils/formatUtils';
+import { formatCurrency, formatFolioDisplay, getSaleDisplayItems } from '../../../utils/formatUtils';
 import { apiClient } from '../../../services/apiClient';
 import { getUsers } from '../../../services/userApi';
 import EditSaleModal from './EditSaleModal';
@@ -30,6 +30,8 @@ const SaleDetailModal = ({ sale, patientId, onClose, onSaleUpdated, onNavigate }
     };
 
     if (!sale) return null;
+
+    const { items: displayItems, extraObservations } = getSaleDisplayItems(sale);
 
     if (isEditing) {
         return (
@@ -97,22 +99,33 @@ const SaleDetailModal = ({ sale, patientId, onClose, onSaleUpdated, onNavigate }
                 )}
 
                 <h4 style={{ fontSize: '1em', borderBottom: '2px solid #e2e8f0', paddingBottom: '5px', marginTop: '20px' }}>Productos / Servicios</h4>
-                <table style={{ width: '100%', marginBottom: '20px', fontSize: '0.95em' }}>
-                    <thead style={{ background: '#f8fafc', color: '#475569' }}>
-                        <tr>
-                            <th style={{ padding: '8px' }}>Descripción</th>
-                            <th style={{ padding: '8px', textAlign: 'right' }}>Precio</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {sale.detalles?.map((d, i) => (
-                            <tr key={i} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                                <td style={{ padding: '8px' }}>{d.descripcionManual || 'Producto sin descripción'}</td>
-                                <td style={{ padding: '8px', textAlign: 'right' }}>{formatCurrency(d.precioAplicado)}</td>
+                {displayItems.length === 0 ? (
+                    <p className="sale-empty-concepts">No hay conceptos registrados en esta nota.</p>
+                ) : (
+                    <table style={{ width: '100%', marginBottom: '20px', fontSize: '0.95em' }}>
+                        <thead style={{ background: '#f8fafc', color: '#475569' }}>
+                            <tr>
+                                <th style={{ padding: '8px' }}>Descripción</th>
+                                <th style={{ padding: '8px', textAlign: 'right' }}>Precio</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {displayItems.map((d, i) => (
+                                <tr key={i} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                    <td style={{ padding: '8px' }}>{d.descripcion}</td>
+                                    <td style={{ padding: '8px', textAlign: 'right' }}>{formatCurrency(d.precio)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+
+                {extraObservations && (
+                    <div className="sale-observations-box">
+                        <span className="sale-observations-label">Observaciones generales:</span>
+                        <p className="sale-observations-text">{extraObservations}</p>
+                    </div>
+                )}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '30px', borderBottom: '2px solid #e2e8f0', paddingBottom: '5px' }}>
                     <h4 style={{ fontSize: '1em', margin: 0 }}>Historial de Abonos</h4>

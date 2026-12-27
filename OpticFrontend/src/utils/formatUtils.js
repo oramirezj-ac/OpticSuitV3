@@ -121,3 +121,56 @@ export const formatPatientName = (patient, fallback = '') => {
 
     return (patient.nombreCompleto ? String(patient.nombreCompleto).trim() : '') || fallback;
 };
+
+/**
+ * Build a unified list of concept items to display for a sale note.
+ * Handles sales with populated `detalles`, sales where `detalles` is empty
+ * (e.g. counter sales or migrated records stored in `observacionesGenerales`),
+ * and details whose `descripcionManual` is missing.
+ *
+ * @param {Object|null|undefined} sale
+ * @returns {{ items: Array<{ descripcion: string, precio: number }>, extraObservations: string }}
+ */
+export const getSaleDisplayItems = (sale) => {
+    if (!sale) return { items: [], extraObservations: '' };
+
+    const obs = sale.observacionesGenerales ? String(sale.observacionesGenerales).trim() : '';
+    const detalles = Array.isArray(sale.detalles) ? sale.detalles : [];
+
+    if (detalles.length > 0) {
+        const items = detalles.map((d) => {
+            const desc = d.descripcionManual ? String(d.descripcionManual).trim() : '';
+            const hasDetailPrice =
+                d.precioAplicado !== null &&
+                d.precioAplicado !== undefined &&
+                Number(d.precioAplicado) !== 0;
+
+            const price = hasDetailPrice
+                ? d.precioAplicado
+                : (detalles.length === 1 ? (sale.totalVenta ?? 0) : (d.precioAplicado ?? 0));
+
+            return {
+                descripcion: desc || (detalles.length === 1 && obs ? obs : 'Concepto sin descripción'),
+                precio: price
+            };
+        });
+
+        const alreadyShown = items.some(
+            (item) => obs && item.descripcion.toLowerCase() === obs.toLowerCase()
+        );
+
+        return {
+            items,
+            extraObservations: obs && !alreadyShown ? obs : ''
+        };
+    }
+
+    if (obs) {
+        return {
+            items: [{ descripcion: obs, precio: sale.totalVenta ?? 0 }],
+            extraObservations: ''
+        };
+    }
+
+    return { items: [], extraObservations: '' };
+};

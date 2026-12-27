@@ -225,7 +225,21 @@ namespace OpticBackend.Services.Sales
             }
             if (model.TotalVenta != null) sale.TotalVenta = model.TotalVenta;
             if (model.SaldoPendiente != null) sale.SaldoPendiente = model.SaldoPendiente;
-            if (model.ObservacionesGenerales != null) sale.ObservacionesGenerales = model.ObservacionesGenerales;
+            if (model.ObservacionesGenerales != null)
+            {
+                sale.ObservacionesGenerales = model.ObservacionesGenerales;
+
+                // Keep single-detail description synchronized when editing observations/products
+                if (sale.Detalles != null && sale.Detalles.Count == 1)
+                {
+                    var singleDetail = sale.Detalles.First();
+                    singleDetail.DescripcionManual = model.ObservacionesGenerales;
+                    if (model.TotalVenta != null)
+                    {
+                        singleDetail.PrecioAplicado = model.TotalVenta;
+                    }
+                }
+            }
 
             if (model.VendedoresIds != null)
             {
